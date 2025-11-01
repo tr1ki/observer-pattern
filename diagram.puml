@@ -1,0 +1,50 @@
+@startuml Observer Pattern Diagram
+
+!define INTERFACE class
+!define ABSTRACT abstract
+
+interface IObserver {
+    +{abstract} ~IObserver()
+    +{abstract} update(message: std::string) : void
+}
+
+interface ISubject {
+    +{abstract} ~ISubject()
+    +{abstract} attach(observer: std::shared_ptr<IObserver>) : void
+    +{abstract} detach(observer: std::shared_ptr<IObserver>) : void
+    +{abstract} notify() : void
+}
+
+class NewsAgency {
+    -observers: std::vector<std::shared_ptr<IObserver>>
+    -latestNews: std::string
+    --
+    +attach(observer: std::shared_ptr<IObserver>) : void
+    +detach(observer: std::shared_ptr<IObserver>) : void
+    +notify() : void
+    +publishNews(news: std::string) : void
+}
+
+class NewsReader {
+    -name: std::string
+    --
+    +NewsReader(n: std::string)
+    +update(message: std::string) : void
+}
+
+note right of NewsAgency
+    Manages observer subscriptions
+    and notifies them when news
+    is published
+end note
+
+note right of NewsReader
+    Receives and displays
+    news updates
+end note
+
+ISubject <|.. NewsAgency : implements
+IObserver <|.. NewsReader : implements
+NewsAgency "1" *-- "0..*" IObserver : observers
+
+@enduml
